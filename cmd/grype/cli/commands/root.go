@@ -552,10 +552,10 @@ func validateRootArgs(cmd *cobra.Command, args []string) error {
 }
 
 func applyVexRules(opts *options.Grype) error {
-	hasVexRules := slices.ContainsFunc(opts.Ignore, func(rule match.IgnoreRule) bool {
-		return rule.VexStatus != ""
+	hasVexIgnoreRules := slices.ContainsFunc(opts.Ignore, func(rule match.IgnoreRule) bool {
+		return slices.Contains(vexStatus.IgnoreList(), vexStatus.Status(rule.VexStatus))
 	})
-	if len(opts.VexDocuments) > 0 && !hasVexRules {
+	if len(opts.VexDocuments) > 0 && !hasVexIgnoreRules {
 		opts.Ignore = append(opts.Ignore, ignoreVEXFixedNotAffected...)
 	}
 
