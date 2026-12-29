@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -551,9 +552,10 @@ func validateRootArgs(cmd *cobra.Command, args []string) error {
 }
 
 func applyVexRules(opts *options.Grype) error {
-	// If any vex documents are provided, assume the user intends to ignore vulnerabilities that those
-	// vex documents list as "fixed" or "not_affected".
-	if len(opts.VexDocuments) > 0 {
+	hasVexRules := slices.ContainsFunc(opts.Ignore, func(rule match.IgnoreRule) bool {
+		return rule.VexStatus != ""
+	})
+	if len(opts.VexDocuments) > 0 && !hasVexRules {
 		opts.Ignore = append(opts.Ignore, ignoreVEXFixedNotAffected...)
 	}
 

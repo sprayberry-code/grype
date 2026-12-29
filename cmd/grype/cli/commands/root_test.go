@@ -319,6 +319,16 @@ func Test_applyVexRules(t *testing.T) {
 			expectError: false,
 		},
 		{
+			name: "explicit VEX justification overrides automatic rules",
+			initialIgnoreRules: []match.IgnoreRule{
+				{VexStatus: string(vexStatus.NotAffected), VexJustification: "vulnerable_code_not_present"},
+			},
+			vexDocuments: []string{"path/to/vex.json"},
+			expectedIgnoreRules: []match.IgnoreRule{
+				{VexStatus: string(vexStatus.NotAffected), VexJustification: "vulnerable_code_not_present"},
+			},
+		},
+		{
 			name:               "vex-add with valid statuses",
 			initialIgnoreRules: []match.IgnoreRule{},
 			vexDocuments:       []string{"path/to/vex.json"},
